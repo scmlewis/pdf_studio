@@ -444,3 +444,240 @@ export async function convertToMarkdown(file, onProgress) {
   markdown += formatted.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return { markdown, pageCount, info };
 }
+
+/**
+ * Render PDF pages to PNG or JPEG images in the browser, with optional ZIP bundle
+ */
+export async function pdfToImages(file, options = {}, onProgress) {
+  const {
+    format = 'image/jpeg', // 'image/jpeg' | 'image/png'
+    scale = 2,             // 1 = 72dpi, 2 = 144dpi, 3 = 216dpi
+    quality = 0.9,
+    pageRange = ''
+  } = options;
+
+  const bytes = await toBytes(file);
+  const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+  const ext = format === 'image/png' ? 'png' : 'jpg';
+
+  try {
+    const totalPages = pdf.numPages;
+    const pagesToRender = pageRange && pageRange.trim()
+      ? parsePageRange1Based(pageRange, totalPages)
+      : Array.from({ length: totalPages }, (_, i) => i + 1);
+
+    if (pagesToRender.length === 0) {
+      throw new Error('No valid pages found in the specified range');
+    }
+
+    const images = [];
+    for (let idx = 0; idx < pagesToRender.length; idx++) {
+      const pageNum = pagesToRender[idx];
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+
+      // Paint white background for JPEG
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error('Failed to encode image'))),
+          format,
+          quality
+        );
+      });
+      const data = new Uint8Array(await blob.arrayBuffer());
+      canvas.width = 0;
+      canvas.height = 0;
+
+      images.push({
+        name: `page_${String(pageNum).padStart(3, '0')}.${ext}`,
+        pageNumber: pageNum,
+        blob,
+        data,
+        size: data.length,
+        url: URL.createObjectURL(blob)
+      });
+
+      onProgress?.(Math.round(((idx + 1) / pagesToRender.length) * 95));
+    }
+
+    const zipBlob = createZipBlob(images.map(img => ({ name: img.name, data: img.data })));
+    onProgress?.(100);
+    return { images, zipBlob };
+  } finally {
+    pdf.destroy();
+  }
+}
+
+/**
+ * Convert multiple JPG / PNG / WebP images into a single PDF document
+ */
+export async function imagesToPdf(imageFiles, options = {}, onProgress) {
+  if (!imageFiles || imageFiles.length === 0) {
+    throw new Error('Add at least one image');
+  }
+
+  const {
+    pageSize = 'a4',          // 'fit' | 'a4' | 'letter'
+    orientation = 'portrait', // 'portrait' | 'landscape'
+    margin = 24               // pt
+  } = options;
+
+  const PAGE_SIZES = {
+    a4: [595.28, 841.89],
+    letter: [612, 792]
+  };
+
+  const pdfDoc = await PDFDocument.create();
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    const file = imageFiles[i];
+    const mime = (file.type || '').toLowerCase();
+    let embedded;
+
+    if (mime === 'image/jpeg' || mime === 'image/jpg' || /\.jpe?g$/i.test(file.name)) {
+      embedded = await pdfDoc.embedJpg(await toBytes(file));
+    } else if (mime === 'image/png' || /\.png$/i.test(file.name)) {
+      embedded = await pdfDoc.embedPng(await toBytes(file));
+    } else {
+      // Convert WebP or other browser-supported formats via offscreen canvas to PNG
+      const imgUrl = URL.createObjectURL(file);
+      try {
+        const imgEl = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error(`Unsupported image: ${file.name}`));
+          el.src = imgUrl;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = imgEl.naturalWidth;
+        canvas.height = imgEl.naturalHeight;
+        canvas.getContext('2d').drawImage(imgEl, 0, 0);
+        const pngBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        embedded = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+        canvas.width = 0;
+        canvas.height = 0;
+      } finally {
+        URL.revokeObjectURL(imgUrl);
+      }
+    }
+
+    const imgW = embedded.width;
+    const imgH = embedded.height;
+
+    let pageW;
+    let pageH;
+    if (pageSize === 'fit') {
+      pageW = imgW + margin * 2;
+      pageH = imgH + margin * 2;
+    } else {
+      const [baseW, baseH] = PAGE_SIZES[pageSize] || PAGE_SIZES.a4;
+      pageW = orientation === 'landscape' ? baseH : baseW;
+      pageH = orientation === 'landscape' ? baseW : baseH;
+    }
+
+    const page = pdfDoc.addPage([pageW, pageH]);
+    const availW = Math.max(10, pageW - margin * 2);
+    const availH = Math.max(10, pageH - margin * 2);
+    const ratio = Math.min(availW / imgW, availH / imgH, pageSize === 'fit' ? 1 : Infinity);
+    const drawW = imgW * ratio;
+    const drawH = imgH * ratio;
+    const x = (pageW - drawW) / 2;
+    const y = (pageH - drawH) / 2;
+
+    page.drawImage(embedded, { x, y, width: drawW, height: drawH });
+    onProgress?.(Math.round(((i + 1) / imageFiles.length) * 85));
+  }
+
+  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  onProgress?.(100);
+  return toPdfBlob(outBytes);
+}
+
+/**
+ * Embed a PNG signature image onto one or all pages at normalized (0..1) coordinates
+ */
+export async function signPdf(file, signaturePngDataUrl, placement, onProgress) {
+  onProgress?.(20);
+  const bytes = await toBytes(file);
+  const pdfDoc = await PDFDocument.load(bytes);
+
+  const res = await fetch(signaturePngDataUrl);
+  const sigBytes = new Uint8Array(await res.arrayBuffer());
+  const sigImage = await pdfDoc.embedPng(sigBytes);
+
+  const {
+    pageNumber = 1,       // 1-based
+    applyToAll = false,
+    xPct = 0.65,          // center X (0..1 from left)
+    yPct = 0.85,          // center Y (0..1 from top)
+    widthPct = 0.24       // signature width relative to page width (0.05..0.8)
+  } = placement;
+
+  const totalPages = pdfDoc.getPageCount();
+  const targetIndices = applyToAll
+    ? Array.from({ length: totalPages }, (_, i) => i)
+    : [Math.max(0, Math.min(totalPages - 1, pageNumber - 1))];
+
+  const aspect = sigImage.height / Math.max(1, sigImage.width);
+
+  for (const idx of targetIndices) {
+    const page = pdfDoc.getPage(idx);
+    const { width, height } = page.getSize();
+    const drawW = width * widthPct;
+    const drawH = drawW * aspect;
+    // Convert top-left screen coordinates to bottom-left PDF coordinates
+    const x = width * xPct - drawW / 2;
+    const y = height * (1 - yPct) - drawH / 2;
+
+    page.drawImage(sigImage, { x, y, width: drawW, height: drawH });
+  }
+
+  onProgress?.(85);
+  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  onProgress?.(100);
+  return toPdfBlob(outBytes);
+}
+
+/**
+ * Crop PDF pages using normalized inset percentages (0..0.45 each side)
+ */
+export async function cropPdf(file, cropInsets, options = {}, onProgress) {
+  onProgress?.(20);
+  const bytes = await toBytes(file);
+  const pdfDoc = await PDFDocument.load(bytes);
+
+  const { top = 0, right = 0, bottom = 0, left = 0 } = cropInsets;
+  const { pageNumber = 1, applyToAll = true } = options;
+
+  const totalPages = pdfDoc.getPageCount();
+  const targetIndices = applyToAll
+    ? Array.from({ length: totalPages }, (_, i) => i)
+    : [Math.max(0, Math.min(totalPages - 1, pageNumber - 1))];
+
+  for (const idx of targetIndices) {
+    const page = pdfDoc.getPage(idx);
+    const mediaBox = page.getCropBox() || page.getMediaBox();
+    const x = mediaBox.x + mediaBox.width * left;
+    const y = mediaBox.y + mediaBox.height * bottom;
+    const w = Math.max(20, mediaBox.width * (1 - left - right));
+    const h = Math.max(20, mediaBox.height * (1 - top - bottom));
+    page.setCropBox(x, y, w, h);
+    page.setMediaBox(x, y, w, h);
+  }
+
+  onProgress?.(85);
+  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  onProgress?.(100);
+  return toPdfBlob(outBytes);
+}

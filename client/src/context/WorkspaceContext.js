@@ -15,9 +15,9 @@ export const STUDIO_MODES = [
   {
     id: 'merge',
     label: 'Merge',
-    shortDesc: 'Combine multiple PDFs or cherry-pick pages from two files',
+    shortDesc: 'Combine multiple PDFs in custom drag-and-drop order',
     shortcut: '2',
-    keywords: ['combine', 'merge', 'join', 'append', 'selective']
+    keywords: ['combine', 'merge', 'join', 'append']
   },
   {
     id: 'split',
@@ -27,24 +27,45 @@ export const STUDIO_MODES = [
     keywords: ['split', 'slice', 'zip', 'separate', 'range']
   },
   {
+    id: 'images',
+    label: 'Images',
+    shortDesc: 'Export PDF pages to JPG/PNG (ZIP) or turn images into a PDF',
+    shortcut: '4',
+    keywords: ['jpg', 'jpeg', 'png', 'image', 'photo', 'picture', 'pdf to jpg', 'jpg to pdf']
+  },
+  {
+    id: 'sign',
+    label: 'Sign',
+    shortDesc: 'Draw, type, or upload a signature and place it live on any page',
+    shortcut: '5',
+    keywords: ['sign', 'signature', 'esign', 'draw', 'initials']
+  },
+  {
+    id: 'crop',
+    label: 'Crop',
+    shortDesc: 'Trim margins visually on a live page preview for one or all pages',
+    shortcut: '6',
+    keywords: ['crop', 'trim', 'margins', 'cut', 'resize']
+  },
+  {
     id: 'stamp',
     label: 'Stamp',
     shortDesc: 'Add watermarks and page numbers with real-time page preview',
-    shortcut: '4',
+    shortcut: '7',
     keywords: ['watermark', 'page numbers', 'number', 'stamp', 'overlay', 'footer', 'header']
   },
   {
     id: 'optimize',
     label: 'Optimize',
     shortDesc: 'Compress object streams and edit or scrub PDF metadata',
-    shortcut: '5',
+    shortcut: '8',
     keywords: ['compress', 'optimize', 'shrink', 'metadata', 'title', 'author', 'properties']
   },
   {
     id: 'convert',
     label: 'Convert',
     shortDesc: 'Extract plain text or structured Markdown with live HTML preview',
-    shortcut: '6',
+    shortcut: '9',
     keywords: ['convert', 'markdown', 'text', 'txt', 'md', 'extract text']
   }
 ];

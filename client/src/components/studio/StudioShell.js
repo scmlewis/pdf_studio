@@ -6,6 +6,9 @@ import {
   ReorderIcon,
   CombineIcon,
   SplitIcon,
+  ImageIcon,
+  SignIcon,
+  CropIcon,
   WatermarkIcon,
   CompressIcon,
   ConvertIcon,
@@ -16,6 +19,9 @@ import './Studio.css';
 const PagesStudio = lazy(() => import('./PagesStudio'));
 const MergeStudio = lazy(() => import('./MergeStudio'));
 const SplitStudio = lazy(() => import('./SplitStudio'));
+const ImagesStudio = lazy(() => import('./ImagesStudio'));
+const SignStudio = lazy(() => import('./SignStudio'));
+const CropStudio = lazy(() => import('./CropStudio'));
 const StampStudio = lazy(() => import('./StampStudio'));
 const OptimizeStudio = lazy(() => import('./OptimizeStudio'));
 const ConvertStudio = lazy(() => import('./ConvertStudio'));
@@ -24,6 +30,9 @@ const MODE_ICONS = {
   pages: ReorderIcon,
   merge: CombineIcon,
   split: SplitIcon,
+  images: ImageIcon,
+  sign: SignIcon,
+  crop: CropIcon,
   stamp: WatermarkIcon,
   optimize: CompressIcon,
   convert: ConvertIcon
@@ -90,6 +99,12 @@ function StudioShell({ onTriggerOpenFile }) {
         return <MergeStudio />;
       case 'split':
         return <SplitStudio onTriggerOpenFile={onTriggerOpenFile} />;
+      case 'images':
+        return <ImagesStudio onTriggerOpenFile={onTriggerOpenFile} />;
+      case 'sign':
+        return <SignStudio onTriggerOpenFile={onTriggerOpenFile} />;
+      case 'crop':
+        return <CropStudio onTriggerOpenFile={onTriggerOpenFile} />;
       case 'stamp':
         return <StampStudio onTriggerOpenFile={onTriggerOpenFile} />;
       case 'optimize':

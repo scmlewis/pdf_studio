@@ -337,10 +337,10 @@
   color: var(--text-secondary);
 }
 
-/* Landing 6-Mode Strip */
+/* Landing 9-Mode Grid (3x3 desktop, 2-col mobile) */
 .landing-modes-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1308,6 +1308,99 @@
 .segmented-btn.active {
   background: var(--primary-color);
   color: #ffffff;
+}
+
+/* ---------- Sign & Crop Interactive Overlays ---------- */
+.sig-pad-canvas {
+  width: 100%;
+  height: 126px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  cursor: crosshair;
+  touch-action: none;
+  display: block;
+}
+
+.sig-placed-overlay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: move;
+  border: 1.5px dashed var(--primary-color);
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.08);
+  padding: 2px;
+  user-select: none;
+  touch-action: none;
+}
+
+.sig-placed-overlay img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.crop-mask-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crop-shade {
+  position: absolute;
+  background: rgba(9, 11, 15, 0.56);
+}
+
+.crop-window {
+  position: absolute;
+  border: 2px solid var(--primary-color);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+
+.page-nav-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-nav-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.image-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.image-export-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+}
+
+.image-export-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.image-export-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
 }
 
 /* ---------- Responsive Collapse (< 960px & < 640px) ---------- */
