@@ -2,6 +2,56 @@
    PDF Studio - Unified 3-Pane Workspace & Zero-Scroll Landing
    ========================================================================== */
 
+/* ---------- Motion & Easing Keyframes ---------- */
+@keyframes studioFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes studioPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes studioBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes studioModeSwap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.studio-mode-transition {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  animation: studioModeSwap 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* ---------- Landing ---------- */
 .studio-landing {
   min-height: 100dvh;
@@ -165,6 +215,7 @@
   letter-spacing: 0.14em;
   color: var(--primary-color);
   margin-bottom: 14px;
+  animation: studioFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
 }
 
 .landing-title {
@@ -175,6 +226,7 @@
   color: var(--text-primary);
   margin: 0 0 16px;
   max-width: 14ch;
+  animation: studioFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.07s both;
 }
 
 .landing-subtitle {
@@ -183,6 +235,7 @@
   color: var(--text-secondary);
   margin: 0 0 26px;
   max-width: 44ch;
+  animation: studioFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
 .landing-cta-row {
@@ -190,6 +243,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  animation: studioFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both;
 }
 
 .studio-btn-primary,
@@ -211,11 +265,14 @@
   background: var(--primary-color);
   color: #ffffff;
   border: 1px solid var(--primary-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
 .studio-btn-primary:hover:not(:disabled) {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(16, 185, 129, 0.24);
 }
 
 .studio-btn-primary:disabled,
@@ -258,15 +315,17 @@
   border-radius: var(--radius-xl);
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+  position: relative;
+  animation: studioFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 
 .landing-drop-stage:hover,
 .landing-drop-stage.active {
   border-color: var(--primary-color);
   background: var(--bg-drag);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md), 0 0 0 4px var(--primary-light);
 }
 
 .drop-stage-sheet {
@@ -280,14 +339,51 @@
   flex-direction: column;
   gap: 8px;
   position: relative;
+  z-index: 1;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* Layered backing sheets that gently fan out on hover/drag */
+.drop-stage-sheet::before,
+.drop-stage-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  z-index: -1;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  opacity: 0.65;
+}
+
+.drop-stage-sheet::before {
+  transform: rotate(4deg) translate(4px, 3px);
+}
+
+.drop-stage-sheet::after {
+  transform: rotate(-4deg) translate(-4px, 4px);
+  opacity: 0.45;
 }
 
 .landing-drop-stage:hover .drop-stage-sheet,
 .landing-drop-stage.active .drop-stage-sheet {
-  transform: rotate(-2deg) scale(1.04);
+  transform: translateY(-3px) rotate(-1.5deg) scale(1.04);
   border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.landing-drop-stage:hover .drop-stage-sheet::before,
+.landing-drop-stage.active .drop-stage-sheet::before {
+  transform: rotate(9deg) translate(10px, 5px);
+  opacity: 0.8;
+}
+
+.landing-drop-stage:hover .drop-stage-sheet::after,
+.landing-drop-stage.active .drop-stage-sheet::after {
+  transform: rotate(-8deg) translate(-10px, 6px);
+  opacity: 0.6;
 }
 
 .sheet-line {
@@ -355,13 +451,25 @@
   border-radius: var(--radius-lg);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  animation: studioFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
+
+.landing-mode-card:nth-child(1) { animation-delay: 0.06s; }
+.landing-mode-card:nth-child(2) { animation-delay: 0.09s; }
+.landing-mode-card:nth-child(3) { animation-delay: 0.12s; }
+.landing-mode-card:nth-child(4) { animation-delay: 0.15s; }
+.landing-mode-card:nth-child(5) { animation-delay: 0.18s; }
+.landing-mode-card:nth-child(6) { animation-delay: 0.21s; }
+.landing-mode-card:nth-child(7) { animation-delay: 0.24s; }
+.landing-mode-card:nth-child(8) { animation-delay: 0.27s; }
+.landing-mode-card:nth-child(9) { animation-delay: 0.30s; }
 
 .landing-mode-card:hover {
   border-color: var(--border-hover);
   background: var(--bg-secondary);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow);
 }
 
 .landing-mode-card:active {
@@ -543,6 +651,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transform-origin: top right;
+  animation: studioPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .history-popover-title {
@@ -616,6 +726,7 @@
 }
 
 .rail-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -627,12 +738,30 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.rail-item::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary-color);
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
 }
 
 .rail-item:hover {
   background: var(--bg-secondary);
   color: var(--text-primary);
+}
+
+.rail-item:hover .rail-icon {
+  transform: translateY(-1px);
 }
 
 .rail-item.active {
@@ -641,12 +770,18 @@
   color: var(--primary-color);
 }
 
+.rail-item.active::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
 .rail-icon {
   width: 20px;
   height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-icon svg {
@@ -688,6 +823,34 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+[data-theme="light"] .studio-stage {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+}
+
+.studio-stage::-webkit-scrollbar,
+.studio-inspector::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.studio-stage::-webkit-scrollbar-track,
+.studio-inspector::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-stage::-webkit-scrollbar-thumb,
+.studio-inspector::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.studio-stage::-webkit-scrollbar-thumb:hover,
+.studio-inspector::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .stage-header {
@@ -881,13 +1044,15 @@
   background: var(--bg-primary);
   border: 1.5px solid var(--border-color);
   cursor: grab;
-  transition: border-color 0.15s ease, transform 0.14s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  animation: studioFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.18s ease;
   user-select: none;
 }
 
 .stage-page-card:hover {
   border-color: var(--border-hover);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow);
 }
 
 .stage-page-card.selected {
@@ -921,7 +1086,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  transition: transform 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -1172,12 +1337,14 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.58);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding: 12vh 16px 16px;
   z-index: 11000;
+  animation: studioBackdropIn 0.16s ease both;
 }
 
 .cmd-dialog {
@@ -1186,8 +1353,9 @@
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
+  animation: studioPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cmd-input-row {

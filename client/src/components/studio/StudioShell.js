@@ -275,7 +275,9 @@ function StudioShell({ onTriggerOpenFile }) {
 
         <div className="studio-workspace">
           <Suspense fallback={<div className="studio-loading-pane">Loading studio module...</div>}>
-            {renderActiveStudio()}
+            <div key={activeMode} className="studio-mode-transition">
+              {renderActiveStudio()}
+            </div>
           </Suspense>
         </div>
       </div>
