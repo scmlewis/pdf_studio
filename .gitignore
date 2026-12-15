@@ -1,15 +1,59 @@
+# Dependencies
 node_modules/
+
+# Build & intermediate outputs
 dist/
 build/
+client/build/
+api/public/
+.next/
+
+# Environment & secrets
+.env
 .env.local
 .env.*.local
-.DS_Store
+
+# Uploads & runtime artifacts
 uploads/*
 !uploads/.gitkeep
-npm-debug.log
-yarn-error.log
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Logs & testing artifacts
+*.log
+npm-debug.log*
+yarn-error.log*
+test/
+test_pdfs/
+test_output/
+TESTING_GUIDE.md
+TEST_SUMMARY.md
+
+# Internal app guidelines, checklists, and design/implementation notes
+DEPLOYMENT.md
+DEPLOYMENT_CHECKLIST.md
+DEPLOYMENT_STATUS.md
+FEATURES_VISUAL_GUIDE.md
+IMPLEMENTATION_COMPLETE.md
+QUICKSTART.md
+QUICK_WINS_IMPLEMENTATION.md
+TIER1_FEATURES.md
+UI_UX_OPTIMIZATION_SUMMARY.md
+VISUAL_GUIDE.md
+VISUAL_STYLE_GUIDE.md
+
+# Agent skill & prompt folders
+.shared/
+.github/prompts/
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+
+# OS & editor files
+.DS_Store
 .vscode/
 .idea/
 *.swp
 *.swo
-.next/
